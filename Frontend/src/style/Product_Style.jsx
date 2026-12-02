@@ -4,7 +4,7 @@ export const DIV = styled.div`
   /* Top Section */
   .topSec {
     width: 100%;
-    background-color: #f2f5ff;
+    background-color: var(--color-bg);
     background-image: radial-gradient(
       circle at 85% 0%,
       rgba(66, 99, 235, 0.14) 0,
@@ -153,7 +153,8 @@ export const DIV = styled.div`
   .feedbackBox {
     width: 30%;
     min-width: 220px;
-    background-color: #f1f1f1;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
     border-radius: 20px;
     display: flex;
     flex-direction: column;

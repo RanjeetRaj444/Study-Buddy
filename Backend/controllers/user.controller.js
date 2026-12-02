@@ -16,6 +16,7 @@ function toSafeUser(user) {
     bookmarks: user.bookmarks,
     progress: user.progress,
     notes: user.notes,
+    completedAssignments: user.completedAssignments,
     currentStreak: user.currentStreak,
     longestStreak: user.longestStreak,
     lastActiveDate: user.lastActiveDate,
@@ -193,6 +194,31 @@ exports.addBookmark = async (req, res) => {
   }
 };
 
+exports.completeAssignment = async (req, res) => {
+  try {
+    const { subject, bookId, chapterTitle } = req.body;
+    if (!subject || !bookId || !chapterTitle) {
+      return res.status(400).json({ message: "subject, bookId and chapterTitle are required" });
+    }
+
+    const user = await User.findById(req.user.id);
+    if (!user) return res.status(404).json({ message: "User not found" });
+
+    const alreadyDone = user.completedAssignments.some(
+      (a) => a.subject === subject && String(a.bookId) === bookId && a.chapterTitle === chapterTitle
+    );
+    if (!alreadyDone) {
+      user.completedAssignments.push({ subject, bookId, chapterTitle });
+    }
+    recordActivity(user);
+    await user.save();
+
+    res.status(201).json({ completedAssignments: user.completedAssignments });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
 exports.getAllUsers = async (req, res) => {
   try {
     const users = await User.find().sort({ createdAt: -1 });
@@ -208,6 +234,19 @@ exports.toggleUserBlock = async (req, res) => {
     if (!user) return res.status(404).json({ message: "User not found" });
 
     user.isBlocked = !user.isBlocked;
+    await user.save();
+    res.json({ user: toSafeUser(user) });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+exports.toggleUserRole = async (req, res) => {
+  try {
+    const user = await User.findById(req.params.id);
+    if (!user) return res.status(404).json({ message: "User not found" });
+
+    user.role = user.role === "admin" ? "user" : "admin";
     await user.save();
     res.json({ user: toSafeUser(user) });
   } catch (err) {

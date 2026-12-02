@@ -4,24 +4,31 @@ import { Heading, Text, Spinner, Button } from "@chakra-ui/react";
 import { Link, useSearchParams } from "react-router-dom";
 import api from "../utils/api";
 
-const SUBJECTS = [
-  { key: "biology", label: "Biology" },
-  { key: "chemistry", label: "Chemistry" },
-  { key: "physics", label: "Physics" },
-];
-
 const BrowsePage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const initialSubject = SUBJECTS.some((s) => s.key === searchParams.get("subject"))
-    ? searchParams.get("subject")
-    : "biology";
-
-  const [subject, setSubject] = useState(initialSubject);
+  const [subjects, setSubjects] = useState([]);
+  const [subject, setSubject] = useState(searchParams.get("subject") || null);
   const [books, setBooks] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(false);
 
   useEffect(() => {
+    api
+      .get("/books/meta/subjects")
+      .then((res) => {
+        const list = res.data || [];
+        setSubjects(list);
+        const wanted = searchParams.get("subject");
+        if (!wanted || !list.some((s) => s.subject === wanted)) {
+          setSubject(list[0]?.subject || null);
+        }
+      })
+      .catch(() => setSubjects([]));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (!subject) return;
     setIsLoading(true);
     setError(false);
     api
@@ -62,13 +69,14 @@ const BrowsePage = () => {
       </div>
 
       <div className="tabs">
-        {SUBJECTS.map((s) => (
+        {subjects.map((s) => (
           <button
-            key={s.key}
-            className={subject === s.key ? "tab active" : "tab"}
-            onClick={() => handleSelectSubject(s.key)}
+            key={s.subject}
+            className={subject === s.subject ? "tab active" : "tab"}
+            style={{ textTransform: "capitalize" }}
+            onClick={() => handleSelectSubject(s.subject)}
           >
-            {s.label}
+            {s.subject}
           </button>
         ))}
       </div>
@@ -89,7 +97,7 @@ const BrowsePage = () => {
         <div className="grid">
           {cards.map((card) => (
             <Link key={card.id} to={`/books/${subject}/${card.id}`} className="card">
-              <div className="cardBadge">{SUBJECTS.find((s) => s.key === subject)?.label}</div>
+              <div className="cardBadge" style={{ textTransform: "capitalize" }}>{subject}</div>
               <Heading fontSize="1.2rem" className="cardTitle">
                 Class {card.class}
               </Heading>

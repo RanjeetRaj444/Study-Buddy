@@ -28,28 +28,20 @@ import SignupModal from "../Pages/SignupModal";
 import { useSelector } from "react-redux";
 import Profile from "./Profile";
 import SearchBar from "./SearchBar";
-
-const subjects = [
-  "Exams",
-  "Arts and Humanities",
-  "Languages",
-  "Math",
-  {
-    label: "Science",
-    sub: [
-      { label: "Physics", key: "physics" },
-      { label: "Chemistry", key: "chemistry" },
-      { label: "Biology", key: "biology" },
-      "Computer Science",
-      "Other",
-    ],
-  },
-  "Social Science",
-  "Other",
-];
+import { useEffect } from "react";
+import api from "../utils/api";
 
 function SubjectsPopover({ isDrawer }) {
   const navigate = useNavigate();
+  const [subjects, setSubjects] = useState([]);
+
+  useEffect(() => {
+    api
+      .get("/books/meta/subjects")
+      .then((res) => setSubjects(res.data || []))
+      .catch(() => setSubjects([]));
+  }, []);
+
   return (
     <Popover placement="bottom-start" trigger="hover">
       <PopoverTrigger>
@@ -57,58 +49,25 @@ function SubjectsPopover({ isDrawer }) {
           Subjects
         </Text>
       </PopoverTrigger>
-      <PopoverContent>
+      <PopoverContent maxW="420px" w="90vw">
         <PopoverArrow />
         <PopoverCloseButton />
         <PopoverBody>
-          <div className={isDrawer ? "drawer" : "drawer"}>
-            {subjects.map((item, idx) =>
-              typeof item === "string" ? (
-                <Text className="option" key={item}>
-                  {item}
-                </Text>
-              ) : (
-                <Popover
-                  trigger="hover"
-                  placement="right-start"
-                  key={item.label}
+          <div className="subjectsGrid">
+            {subjects.length === 0 ? (
+              <Text className="option">No subjects yet</Text>
+            ) : (
+              subjects.map((s) => (
+                <Text
+                  className="option"
+                  tabIndex={0}
+                  style={{ cursor: "pointer", textTransform: "capitalize" }}
+                  key={s.subject}
+                  onClick={() => navigate(`/browse?subject=${s.subject}`)}
                 >
-                  <PopoverTrigger>
-                    <Text
-                      className="option"
-                      tabIndex={0}
-                      style={{ cursor: "pointer" }}
-                    >
-                      {item.label}
-                    </Text>
-                  </PopoverTrigger>
-                  <PopoverContent>
-                    <PopoverArrow />
-                    <PopoverCloseButton />
-                    <PopoverBody>
-                      <div className="drawer">
-                        {item.sub.map((sub) =>
-                          typeof sub === "string" ? (
-                            <Text className="option" key={sub}>
-                              {sub}
-                            </Text>
-                          ) : (
-                            <Text
-                              className="option"
-                              tabIndex={0}
-                              style={{ cursor: "pointer" }}
-                              key={sub.key}
-                              onClick={() => navigate(`/browse?subject=${sub.key}`)}
-                            >
-                              {sub.label}
-                            </Text>
-                          )
-                        )}
-                      </div>
-                    </PopoverBody>
-                  </PopoverContent>
-                </Popover>
-              )
+                  {s.subject}
+                </Text>
+              ))
             )}
           </div>
         </PopoverBody>
@@ -286,9 +245,17 @@ const DIV = styled.div`
     min-width: 0;
     max-width: 480px;
   }
+  .subjectsGrid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2px;
+    max-height: 60vh;
+    overflow-y: auto;
+  }
   .option {
     padding: 10px;
     border-radius: var(--radius-sm);
+    font-size: 0.92rem;
     transition: background-color 0.15s ease;
   }
   .links {

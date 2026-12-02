@@ -1,38 +1,45 @@
-import React, { useEffect } from 'react'
+import React from 'react'
 import { NavLink, Route, Routes, useNavigate } from 'react-router-dom'
+import { MdDashboard, MdOutlineInventory2, MdGroup, MdVerifiedUser } from 'react-icons/md'
 import Dashboard from './Dashboard'
 import Product from './Product'
 import Users from './Users'
 import UserLog from './UserLog'
+import logo from '../../Assets/studybuddy_logo.png'
 import style from './Admin.module.css'
 
-export default function Admin() {
-    const Navigate= useNavigate()
-    
-    useEffect(()=>{
-        const homePageNavbar=document.getElementsByClassName('navbar')
-        const homePageFooter=document.getElementsByClassName('footer')
-        homePageNavbar[0].style.display="none"
-        homePageFooter[0].style.display="none"
-    
-        return ()=>{
-            homePageNavbar[0].style.display="block"
-            homePageFooter[0].style.display="block"
-        }
-      },[])
+const NAV_ITEMS = [
+    { to: '/admin/dashboard', label: 'Dashboard', icon: MdDashboard },
+    { to: '/admin/product', label: 'Content', icon: MdOutlineInventory2 },
+    { to: '/admin/users', label: 'Users', icon: MdGroup },
+    { to: '/admin/userLog', label: 'User Log', icon: MdVerifiedUser },
+]
 
+export default function Admin() {
+    const Navigate = useNavigate()
 
     return (
         <div className={style.adminPageDiv}>
             <div className={style.homeDiv}>
                 <nav className={style.NavDiv}>
-                    <div className={style.logoDiv}>
-                        <img onClick={()=>Navigate('/')}src="https://www.studybuddy.me/site2/img/studybuddy_logo.png" alt="Study Buddy" />
+                    <div className={style.logoDiv} onClick={() => Navigate('/')}>
+                        <img src={logo} alt="Study Buddy" />
+                        <span>StudyBuddy</span>
                     </div>
-                    <NavLink className={({ isActive }) => isActive ? `${style.Active}` : `${style.notActive}`} to="/admin/dashboard"><span className="material-symbols-outlined">home</span><span>Dashboard</span></NavLink>
-                    <NavLink className={({ isActive }) => isActive ? `${style.Active}` : `${style.notActive}`} to="/admin/product"><span className="material-symbols-outlined">inventory</span><span>Product</span></NavLink>
-                    <NavLink className={({ isActive }) => isActive ? `${style.Active}` : `${style.notActive}`} to="/admin/users"><span className="material-symbols-outlined">group</span><span>Users</span></NavLink>
-                    <NavLink className={({ isActive }) => isActive ? `${style.Active}` : `${style.notActive}`} to="/admin/userLog"><span className="material-symbols-outlined">verified_user</span><span>UserLog</span></NavLink>
+                    <div className={style.navSectionLabel}>Main</div>
+                    {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
+                        <NavLink
+                            key={to}
+                            className={({ isActive }) => (isActive ? style.Active : style.notActive)}
+                            to={to}
+                        >
+                            <span className={style.navIcon}>
+                                <Icon />
+                            </span>
+                            <span>{label}</span>
+                        </NavLink>
+                    ))}
+                    <div className={style.sidebarFooter}>StudyBuddy Admin</div>
                 </nav>
                 <div className={style.rightDiv}>
                     <Routes>

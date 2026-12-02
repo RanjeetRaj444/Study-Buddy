@@ -9,42 +9,26 @@ import {
   Heading,
   Box,
   Select,
+  useColorModeValue,
 } from "@chakra-ui/react";
 import ProductBox from "./ProductBox";
 import { newGetAllBooks } from "../../Redux/Books/action";
 import { useEffect, useState, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
-
-const tabData = [
-  "Physics",
-  "Chemistry",
-  "Calculus",
-  "Engineering",
-  "Linear Algebra",
-  "Biology",
-  "Languages",
-  "Business",
-];
-
-const classOptions = [
-  "All",
-  "6",
-  "7",
-  "8",
-  "9",
-  "10",
-  "11",
-  "12",
-  "Undergraduate",
-  "Postgraduate",
-];
+import api from "../../utils/api";
 
 const ProductTab = () => {
   const dispatch = useDispatch();
   const data = useSelector((store) => store.books.data) || [];
   const isLoading = useSelector((state) => state.books.isLoading);
-  const [selectedSubject, setSelectedSubject] = useState(tabData[0]);
+  const [subjects, setSubjects] = useState([]);
+  const [selectedSubject, setSelectedSubject] = useState(null);
   const [selectedClass, setSelectedClass] = useState("All");
+
+  const panelBg = useColorModeValue("#f8faff", "var(--color-surface)");
+  const cardBg = useColorModeValue("white", "var(--color-bg)");
+  const activeTabBg = useColorModeValue("#e6f2ff", "var(--color-primary-light)");
+  const activeTabColor = useColorModeValue("#23408e", "var(--color-primary-dark)");
 
   const handleSubject = useCallback(
     (subject) => {
@@ -56,8 +40,17 @@ const ProductTab = () => {
   );
 
   useEffect(() => {
-    handleSubject(tabData[0]);
+    api
+      .get("/books/meta/subjects")
+      .then((res) => {
+        const list = res.data || [];
+        setSubjects(list);
+        if (list.length > 0) handleSubject(list[0].subject);
+      })
+      .catch(() => setSubjects([]));
   }, [handleSubject]);
+
+  const classOptions = ["All", ...(subjects.find((s) => s.subject === selectedSubject)?.classes || [])];
 
   // Filter data by class
   const filteredData =
@@ -67,9 +60,22 @@ const ProductTab = () => {
           (el) => String(el.class).toLowerCase() === selectedClass.toLowerCase()
         );
 
+  if (subjects.length === 0) {
+    return (
+      <Box bg={panelBg} borderRadius="2xl" boxShadow="md" p={6} mt={4} textAlign="center">
+        <Heading size="md" color="gray.500" mb={2}>
+          No subjects available yet 📚
+        </Heading>
+        <Box fontSize="lg" color="gray.400">
+          Ask an admin to add some chapters and questions to get started.
+        </Box>
+      </Box>
+    );
+  }
+
   return (
     <Box
-      bg="#f8faff"
+      bg={panelBg}
       borderRadius="2xl"
       boxShadow="md"
       p={{ base: 2, md: 6 }}
@@ -77,51 +83,52 @@ const ProductTab = () => {
     >
       <Tabs
         mt="10px"
-        index={tabData.indexOf(selectedSubject)}
-        onChange={(idx) => handleSubject(tabData[idx])}
+        index={subjects.findIndex((s) => s.subject === selectedSubject)}
+        onChange={(idx) => handleSubject(subjects[idx].subject)}
         variant="unstyled"
       >
         <TabList
           className="tabs"
           style={{ overflowX: "auto" }}
-          bg="white"
+          bg={cardBg}
           borderRadius="xl"
           boxShadow="sm"
           p={2}
           mb={4}
         >
-          {tabData.map((ele, idx) => (
+          {subjects.map((s) => (
             <Tab
-              key={ele}
+              key={s.subject}
               fontWeight="semibold"
               fontSize={{ base: "sm", md: "md" }}
-              color={selectedSubject === ele ? "#23408e" : "gray.600"}
-              bg={selectedSubject === ele ? "#e6f2ff" : "transparent"}
+              color={selectedSubject === s.subject ? activeTabColor : "gray.500"}
+              bg={selectedSubject === s.subject ? activeTabBg : "transparent"}
               borderRadius="md"
               mx={1}
               px={4}
               py={2}
+              textTransform="capitalize"
               _selected={{
-                color: "#23408e",
-                bg: "#e6f2ff",
+                color: activeTabColor,
+                bg: activeTabBg,
                 fontWeight: "bold",
                 boxShadow: "md",
               }}
               _focus={{ boxShadow: "outline" }}
               transition="all 0.2s"
             >
-              {ele}
+              {s.subject}
             </Tab>
           ))}
         </TabList>
         <TabPanels mt="10px" pb="30px">
-          {tabData.map((ele) => (
-            <TabPanel key={ele} px={0}>
+          {subjects.map((s) => (
+            <TabPanel key={s.subject} px={0}>
               <Box mb={4} maxW="220px">
                 <Select
                   value={selectedClass}
                   onChange={(e) => setSelectedClass(e.target.value)}
-                  bg="white"
+                  bg={cardBg}
                   borderRadius="md"
                   boxShadow="sm"
                   fontWeight="semibold"
@@ -134,7 +141,7 @@ const ProductTab = () => {
                 </Select>
               </Box>
               <Box
-                bg="white"
+                bg={cardBg}
                 borderRadius="xl"
                 boxShadow="sm"
                 p={{ base: 2, md: 6 }}

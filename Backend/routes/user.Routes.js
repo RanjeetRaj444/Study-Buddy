@@ -10,9 +10,11 @@ const {
   removeBookmark,
   getAllUsers,
   toggleUserBlock,
+  toggleUserRole,
   setProgress,
   upsertNote,
   deleteNote,
+  completeAssignment,
 } = require("../controllers/user.controller");
 const { authMiddleware, adminMiddleware } = require("../middleware/authMiddleware");
 const { authRateLimiter } = require("../middleware/rateLimiter");
@@ -37,7 +39,10 @@ router.post("/progress", authMiddleware, setProgress);
 router.post("/notes", authMiddleware, upsertNote);
 router.delete("/notes/:noteId", authMiddleware, deleteNote);
 
+router.post("/assignments/complete", authMiddleware, completeAssignment);
+
 router.get("/all", authMiddleware, adminMiddleware, getAllUsers);
 router.patch("/:id/block", authMiddleware, adminMiddleware, toggleUserBlock);
+router.patch("/:id/role", authMiddleware, adminMiddleware, toggleUserRole);
 
 module.exports = router;

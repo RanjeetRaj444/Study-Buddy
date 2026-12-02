@@ -1,6 +1,6 @@
 const mongoose = require("mongoose");
 
-const questionSchema = new mongoose.Schema(
+const bookSchema = new mongoose.Schema(
   {
     class: {
       type: String,
@@ -9,6 +9,8 @@ const questionSchema = new mongoose.Schema(
     subject: {
       type: String,
       required: true,
+      lowercase: true,
+      trim: true,
     },
     questions: [
       {
@@ -41,4 +43,6 @@ const questionSchema = new mongoose.Schema(
   }
 );
 
-module.exports = mongoose.model("ChemistryQuestion", questionSchema);
+bookSchema.index({ subject: 1, class: 1 });
+
+module.exports = mongoose.model("Book", bookSchema);

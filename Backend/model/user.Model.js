@@ -37,6 +37,14 @@ const userSchema = new mongoose.Schema(
         updatedAt: { type: Date, default: Date.now },
       },
     ],
+    completedAssignments: [
+      {
+        subject: { type: String, required: true },
+        bookId: { type: mongoose.Schema.Types.ObjectId, required: true },
+        chapterTitle: { type: String, required: true },
+        completedAt: { type: Date, default: Date.now },
+      },
+    ],
   },
   { timestamps: true }
 );

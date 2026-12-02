@@ -1,114 +1,134 @@
 .adminPageDiv{
     display: flex;
-    height: 100vh;
-    align-items: center;
-    background-color: rgba(133, 172, 187, 0.281);
+    min-height: 100vh;
+    width: 100%;
+    background-color: var(--color-bg);
 }
 .homeDiv{
     display: grid;
-    grid-template-columns: 20% 78%;
-    justify-content: space-between;
-    background-color: rgba(133, 172, 187, 0.281);
-    padding: 20px;
+    grid-template-columns: 264px 1fr;
+    width: 100%;
+    min-height: 100vh;
+    background-color: var(--color-bg);
 }
 .rightDiv{
-    border-radius: 10px;
+    overflow-y: auto;
+    min-width: 0;
+    padding: 28px 32px 48px;
 }
+
+/* ---------- Sidebar ---------- */
 .NavDiv{
     display: flex;
     flex-direction: column;
-    border-radius: 10px;
-    background-color: white;
-
-    height: 610px;
-
-}
-.logoDiv>img{
-    width:80%;
+    background-color: var(--color-surface);
+    border-right: 1px solid var(--color-border);
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    padding: 24px 16px;
+    gap: 4px;
 }
 .logoDiv{
     display: flex;
-    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    padding: 0 8px 20px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--color-border);
+    cursor: pointer;
+}
+.logoDiv>img{
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    object-fit: cover;
+}
+.logoDiv>span{
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 1.15rem;
+    color: var(--color-text);
+}
+.navSectionLabel{
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    padding: 12px 12px 6px;
 }
 
 .Active,.notActive{
+    display: flex;
+    align-items: center;
+    gap: 12px;
     text-align: start;
-    padding-left: 20px;
-    margin: 10px 0px;
-    color: grey;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    color: var(--color-muted);
     font-weight: 600;
+    font-size: 0.95rem;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+.navIcon{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: var(--color-bg);
+    font-size: 1.05rem;
+    flex-shrink: 0;
+    transition: background-color 0.15s ease, color 0.15s ease;
 }
 .Active{
-    color: purple;
-    border-right: 3px solid purple;
+    color: var(--color-primary-dark);
+    background: var(--color-primary-light);
+}
+.Active .navIcon{
+    background: var(--color-primary);
+    color: #fff;
 }
 .notActive:hover{
-    color: black;
+    color: var(--color-text);
+    background: var(--color-bg);
 }
 
-.Active>span:nth-child(1),.notActive>span:nth-child(1){
-   margin-right: 10px;
-   position: relative;
-   top: 4px;
+.sidebarFooter{
+    margin-top: auto;
+    padding: 12px 12px 0;
+    border-top: 1px solid var(--color-border);
+    font-size: 0.78rem;
+    color: var(--color-muted);
 }
 
-
-.routeName{
-    display: flex;
-    flex-direction: column;
-}
-
-@media screen and (max-width: 1250px) {
+@media screen and (max-width: 1100px) {
     .homeDiv{
-        grid-template-columns: 20% 79%;
-        padding: 20px 10px;
+        grid-template-columns: 76px 1fr;
     }
-}
-@media screen and (max-width: 800px) {
-    .NavDiv>a>span:nth-child(2){
+    .NavDiv{
+        padding: 20px 10px;
+        align-items: center;
+    }
+    .logoDiv{
+        justify-content: center;
+        padding: 0 0 20px;
+    }
+    .logoDiv>span,
+    .navSectionLabel,
+    .sidebarFooter{
         display: none;
     }
-    .homeDiv{
-        grid-template-columns: 7% 91%;
-        padding: 20px 10px;
-    }
-    .logoDiv>img{
-        opacity: 0%;
-    }
-    .Active>span:nth-child(1),.notActive>span:nth-child(1){
-        margin-right: 0px;
-     }
-     .Active,.notActive{
-        padding-left: 0px;
-        margin-right: 0px;
-        text-align: center;
+    .Active,.notActive{
+        width: 48px;
+        justify-content: center;
+        padding: 10px;
     }
 }
-@media screen and (max-width: 700px) {
-    .adminPageDiv{
-        height: auto;
+@media screen and (max-width: 640px) {
+    .rightDiv{
+        padding: 18px 14px 36px;
     }
-    .homeDiv{
-        display: block;
-        width: 100%;
-        padding-left: 50px;
-    }
-    .NavDiv{
-        position: fixed;
-        left: 0;
-        width: 40px;
-        height: 95vh;
-    }
-}
-@media screen and (max-width: 500px) {
-    .NavDiv{
-        position: fixed;
-        left: 0;
-        width: 30px;
-        height: 90%;
-    }
-    .homeDiv{
-        padding-left: 40px;
-    }
-    
 }

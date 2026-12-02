@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import { useColorMode } from "@chakra-ui/react";
 import "./App.css";
 import Footer from "./Components/Footer";
@@ -7,6 +8,8 @@ import MainRoutes from "./routes/MainRoutes";
 
 function App() {
   const { colorMode } = useColorMode();
+  const location = useLocation();
+  const isAdminSection = location.pathname.startsWith("/admin");
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", colorMode);
@@ -14,9 +17,9 @@ function App() {
 
   return (
     <div className="App">
-      <Navbar />
+      {!isAdminSection && <Navbar />}
       <MainRoutes />
-      <Footer />
+      {!isAdminSection && <Footer />}
     </div>
   );
 }

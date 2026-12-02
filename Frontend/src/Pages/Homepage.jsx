@@ -2,18 +2,23 @@ import { Heading, Text, Spinner } from "@chakra-ui/react";
 import React, { useEffect, useState } from "react";
 
 import { MdVerified, MdLocalFireDepartment } from "react-icons/md";
-import { GiDna2, GiChemicalDrop, GiAtomCore } from "react-icons/gi";
+import { GiDna2, GiChemicalDrop, GiAtomCore, GiBrain } from "react-icons/gi";
+import { FaCalculator, FaLaptopCode, FaLandmark, FaGlobeAmericas, FaCoins } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { DIV } from "../style/HomePages_Styles";
 import api from "../utils/api";
 
-const SUBJECTS = ["biology", "chemistry", "physics"];
-
 const SUBJECT_ICONS = {
   biology: { icon: GiDna2, gradient: "linear-gradient(135deg, #2b8a3e, #40c057)" },
   chemistry: { icon: GiChemicalDrop, gradient: "linear-gradient(135deg, #7048e8, #9775fa)" },
   physics: { icon: GiAtomCore, gradient: "linear-gradient(135deg, #1864ab, #4dabf7)" },
+  mathematics: { icon: FaCalculator, gradient: "linear-gradient(135deg, #e8590c, #ff922b)" },
+  "computer science": { icon: FaLaptopCode, gradient: "linear-gradient(135deg, #0b7285, #15aabf)" },
+  english: { icon: GiBrain, gradient: "linear-gradient(135deg, #c2255c, #f06595)" },
+  history: { icon: FaLandmark, gradient: "linear-gradient(135deg, #5c5c5c, #868e96)" },
+  geography: { icon: FaGlobeAmericas, gradient: "linear-gradient(135deg, #2f9e44, #82c91e)" },
+  economics: { icon: FaCoins, gradient: "linear-gradient(135deg, #f08c00, #fcc419)" },
 };
 
 const SubjectBadge = ({ subject }) => {
@@ -108,11 +113,14 @@ const Homepage = () => {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    Promise.all(SUBJECTS.map((subject) => api.get(`/books/${subject}`)))
+    api
+      .get("/books/meta/subjects")
+      .then((res) => {
+        const subjects = (res.data || []).map((s) => s.subject);
+        return Promise.all(subjects.map((subject) => api.get(`/books/${subject}`)));
+      })
       .then((responses) => {
-        const allBooks = responses.flatMap((res, idx) =>
-          (res.data || []).map((doc) => ({ ...doc, subject: SUBJECTS[idx] }))
-        );
+        const allBooks = responses.flatMap((res) => res.data || []);
         setBooks(allBooks);
       })
       .catch(() => setBooks([]))

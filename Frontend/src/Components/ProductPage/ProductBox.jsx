@@ -1,34 +1,34 @@
 import { styled } from "styled-components";
 import { MdVerified } from "react-icons/md";
-import { Text } from "@chakra-ui/react";
+import { Text, Heading } from "@chakra-ui/react";
 import { Link } from "react-router-dom";
 
 const ProductBox = ({ data }) => {
+  const chapterCount = new Set((data.questions || []).map((q) => q.title)).size;
+  const questionCount = (data.questions || []).length;
+
   return (
     <DIV>
       <Link to={`/books/${data.subject}/${data._id}`}>
         <div className="detailsContainer">
           <div className="imageContainer">
-            <img src={data.image} alt="" />
+            <div className="initial">{data.subject?.charAt(0).toUpperCase()}</div>
           </div>
           <div className="textContainer">
             <div>
-              <Text fontWeight={"semibold"} fontSize={"lg"}>
-                {data.subject}
-              </Text>
-              <Text fontSize={"sm"}>{data.description}</Text>
-              <Text fontSize={"sm"}>
-                <strong>Author :-</strong> {data.author}
-              </Text>
-              <Text fontSize={"sm"}>
-                <strong>Class :-</strong> {data.class}th
+              <Heading fontSize="md" textTransform="capitalize">
+                {data.subject} — Class {data.class}
+              </Heading>
+              <Text fontSize="sm" className="muted">
+                {chapterCount} chapter{chapterCount !== 1 ? "s" : ""} · {questionCount} question
+                {questionCount !== 1 ? "s" : ""}
               </Text>
             </div>
             <Text className="solution">
               <span className="icon">
                 <MdVerified />
               </span>
-              {Math.floor(Math.random() * 9999)} solutions
+              {questionCount} solutions
             </Text>
           </div>
         </div>
@@ -38,6 +38,9 @@ const ProductBox = ({ data }) => {
 };
 
 const DIV = styled.div`
+  .muted {
+    color: var(--color-muted);
+  }
   .detailsContainer {
     display: flex;
     flex-direction: column;
@@ -45,15 +48,16 @@ const DIV = styled.div`
     align-items: stretch;
     padding: 15px;
     border-radius: 20px;
-    box-shadow: rgba(0, 0, 0, 0.15) 0px 2px 8px;
-    background: #fff;
+    box-shadow: var(--shadow-sm);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
     transition: border-bottom 0.2s;
     min-height: 160px;
     width: 100%;
     gap: 18px;
   }
   .detailsContainer:hover {
-    border-bottom: 4px solid #7171f8;
+    border-bottom: 4px solid var(--color-primary);
   }
   .imageContainer {
     width: 100%;
@@ -61,26 +65,29 @@ const DIV = styled.div`
     align-items: center;
     justify-content: center;
   }
-  .imageContainer img {
-    width: 100%;
-    height: auto;
-    border-radius: 10px;
-    object-fit: cover;
-    max-height: 120px;
-    background: #f5f5f5;
+  .initial {
+    width: 72px;
+    height: 72px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: #fff;
+    background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
   }
 
   .solution {
     display: flex;
     align-items: center;
     gap: 10px;
-    background-color: #e6f2ff;
+    background-color: var(--color-primary-light);
     border-radius: 20px;
     padding: 7px 18px;
     font-size: 1rem;
     font-weight: 600;
-    color: #23408e;
-    box-shadow: 0 2px 8px rgba(35, 64, 142, 0.07);
+    color: var(--color-primary-dark);
     min-width: 120px;
     margin-top: 14px;
     width: fit-content;
@@ -108,9 +115,6 @@ const DIV = styled.div`
       width: 100%;
       min-width: unset;
     }
-    .imageContainer img {
-      max-height: 180px;
-    }
     .solution {
       margin-top: 10px;
       font-size: 0.98rem;
@@ -123,9 +127,6 @@ const DIV = styled.div`
       padding: 10px;
       border-radius: 14px;
       gap: 10px;
-    }
-    .imageContainer img {
-      max-height: 120px;
     }
     .solution {
       font-size: 0.93rem;
