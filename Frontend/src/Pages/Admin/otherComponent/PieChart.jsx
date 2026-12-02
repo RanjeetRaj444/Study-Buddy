@@ -15,12 +15,12 @@ export const options = {
     colors: ['red', 'orange', 'yellow', 'blue', 'green']
 };
 
-export function PieChart() {
+export function PieChart({ data: dataProp, options: optionsProp } = {}) {
     return (
         <Chart
             chartType="PieChart"
-            data={data}
-            options={options}
+            data={dataProp || data}
+            options={optionsProp || options}
             width={"100%"}
             height={'100%'}
         />

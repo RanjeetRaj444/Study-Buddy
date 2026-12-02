@@ -29,11 +29,11 @@ const SolutionPage = () => {
   }
 
   return (
-    <div style={{ backgroundColor: "#e5e8e7" }}>
+    <div style={{ backgroundColor: "var(--color-bg)" }}>
       <SolutionContainer>
         <SolutionTitle>Welcome to Solution</SolutionTitle>
         <BookDetails>
-          <BookImage src={data.image} alt="" style={{ marginLeft: "5px" }} />
+          <BookImage src={data.image} alt={data.title || "Book cover"} />
           <BookInfo>
             <BookAuthor>{data.author}</BookAuthor>
             <BookSolutionNo>Solution No: {data.solution_No}</BookSolutionNo>
@@ -43,12 +43,10 @@ const SolutionPage = () => {
         </BookDetails>
         <div
           style={{
-            marginRight: "30px",
-            borderRadius: "20px",
-            marginTop: "30px",
-            backgroundColor: "white",
-            paddingTop: "30px",
-            paddingBottom: "30px",
+            borderRadius: "var(--radius-md)",
+            marginTop: "var(--space-6)",
+            backgroundColor: "var(--color-surface)",
+            padding: "var(--space-5)",
           }}
         >
           <BookDescription>{data.solution}</BookDescription>

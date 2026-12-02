@@ -10,6 +10,35 @@ import solution from "../Assets/Solutions.svg";
 import step from "../Assets/Step by Step.svg";
 import Textbook from "../Assets/Textbook Solutions.svg";
 import { DIV } from "../style/LandingPages_Style.jsx";
+import IlloPanel from "../Components/IlloPanel.jsx";
+import {
+  FaLayerGroup,
+  FaMobileAlt,
+  FaGraduationCap,
+  FaBookOpen,
+  FaChalkboardTeacher,
+} from "react-icons/fa";
+
+const TESTIMONIALS = [
+  {
+    initials: "AS",
+    gradient: "linear-gradient(135deg, #4263eb, #748ffc)",
+    quote:
+      "StudyBuddy has been supporting my success since high school. Flashcards available on the go are single-handedly getting me through university.",
+  },
+  {
+    initials: "MK",
+    gradient: "linear-gradient(135deg, #0ca678, #38d9a9)",
+    quote:
+      "Learn mode is the best thing that's ever come out of StudyBuddy. It shows you terms in a way that makes it easiest to remember.",
+  },
+  {
+    initials: "OP",
+    gradient: "linear-gradient(135deg, #e8590c, #ff922b)",
+    quote:
+      "All our friends use StudyBuddy. It's a fun way to study and we feel more confident preparing for our midterms and finals.",
+  },
+];
 
 // import LandingPage from './LandingPage';
 const LandingPage = () => {
@@ -47,18 +76,12 @@ const LandingPage = () => {
             <Button className="seccondBtn">Get Started</Button>
           </div>
           <div className="container-Right">
-            <img
-              src="https://images.prismic.io/quizlet-prod/31c85d7d-9e36-40a4-9fae-5027c355ddee_Flashcards-1.gif?auto=compress,format"
-              alt=""
-            />
+            <IlloPanel icon={FaLayerGroup} gradient="linear-gradient(135deg, #4263eb, #748ffc)" />
           </div>
         </div>
         <div className="container">
           <div className="container-Left">
-            <img
-              src="https://images.prismic.io/quizlet-prod/1d359d1f-be06-481d-af18-30a4d93b3b0f_commute-image.png?auto=compress,format"
-              alt=""
-            />
+            <IlloPanel icon={FaMobileAlt} gradient="linear-gradient(135deg, #0ca678, #38d9a9)" />
           </div>
           <div className="container-Right">
             <Heading className="container_Heading">
@@ -107,8 +130,8 @@ const LandingPage = () => {
                 <div>
                   <Heading className="p">Get max results</Heading>
                   <p>
-                    94% of students who use Learn or Test say that Quizlet helps
-                    them get better grades.
+                    94% of students who use Learn or Test say that StudyBuddy
+                    helps them get better grades.
                   </p>
                 </div>
               </div>
@@ -116,18 +139,12 @@ const LandingPage = () => {
             <Button className="seccondBtn">Explore Learn and Test</Button>
           </div>
           <div className="container-Right">
-            <img
-              src="https://images.prismic.io/quizlet-prod/23a19326-20bc-47c2-98d8-0534f8661b8c_LearnandTest-1.gif?auto=compress,format"
-              alt=""
-            />
+            <IlloPanel icon={FaGraduationCap} gradient="linear-gradient(135deg, #7048e8, #9775fa)" />
           </div>
         </div>
         <div className="container">
           <div className="container-Right">
-            <img
-              src="https://images.prismic.io/quizlet-prod/f26af523-4f77-4676-9646-e437ab1e7062_homepageexpert2.gif?auto=compress,format"
-              alt=""
-            />
+            <IlloPanel icon={FaBookOpen} gradient="linear-gradient(135deg, #e64980, #f06595)" />
           </div>
           <div className="container-Left">
             <div>
@@ -166,8 +183,8 @@ const LandingPage = () => {
                 <div>
                   <Heading className="p">Get max results</Heading>
                   <p className="container_Desc">
-                    94% of students who use Learn or Test say that Quizlet helps
-                    them get better grades.
+                    94% of students who use Learn or Test say that StudyBuddy
+                    helps them get better grades.
                   </p>
                 </div>
               </div>
@@ -181,38 +198,14 @@ const LandingPage = () => {
             What students love about StudyBuddy
           </Heading>
           <div className="studentLove">
-            <div>
-              <img
-                src="https://images.prismic.io/quizlet-prod/8568c5a7-2554-43c5-81bf-322169240769_Image+%2812%29.png?auto=compress,format&rect=0,4,310,228&w=286&h=210"
-                alt=""
-              />
-              <p className="container_Desc">
-                “StudyBuddy has been supporting my success since high school.
-                Flashcards available on the go are single-handedly getting me
-                through university.”
-              </p>
-            </div>
-            <div>
-              <img
-                src="https://images.prismic.io/quizlet-prod/17a32b86-e009-47f6-acb0-cdc8e89d35c4_06Sydney+1.png?auto=compress,format&rect=0,10,930,683&w=286&h=210"
-                alt=""
-              />
-              <Text className="container_Desc">
-                “Learn mode is the best thing that's ever come out of
-                StudyBuddy. It shows you terms in a way that makes it easiest to
-                remember.”
-              </Text>
-            </div>
-            <div>
-              <img
-                src="https://images.prismic.io/quizlet-prod/8160414d-ed6b-41ce-9654-18fc839916f6_oscar+and+owen+photo+for+us+homepage_fullsize+%281%29+1.png?auto=compress,format&rect=0,8,793,582&w=286&h=210"
-                alt=""
-              />
-              <Text className="container_Desc">
-                "All our friends use StudyBuddy. It's a fun way to study and we
-                feel more confident preparing for our midterms and finals."
-              </Text>
-            </div>
+            {TESTIMONIALS.map((t) => (
+              <div key={t.initials}>
+                <div className="avatarCircle" style={{ background: t.gradient }}>
+                  {t.initials}
+                </div>
+                <Text className="container_Desc">“{t.quote}”</Text>
+              </div>
+            ))}
           </div>
         </div>
         <div className="bottom">
@@ -233,10 +226,7 @@ const LandingPage = () => {
               <Button className="seccondBtn">Create a free account</Button>
             </div>
             <div className="container-Right">
-              <img
-                src="https://images.prismic.io/quizlet-prod/d5b00568-a324-488f-b16b-44480144cb81_Image+for+Text+Callout+%283%29.png?auto=compress,format"
-                alt=""
-              />
+              <IlloPanel icon={FaChalkboardTeacher} gradient="linear-gradient(135deg, #e8590c, #ff922b)" />
             </div>
           </div>
         </div>

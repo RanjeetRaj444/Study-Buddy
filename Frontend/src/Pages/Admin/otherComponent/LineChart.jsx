@@ -16,14 +16,14 @@ export const options = {
   pointSize: 5,
 };
 
-export function LineChart() {
+export function LineChart({ data: dataProp, options: optionsProp } = {}) {
   return (
     <Chart
       chartType="LineChart"
       width="100%"
       height="300px"
-      data={data}
-      options={options}
+      data={dataProp || data}
+      options={optionsProp || options}
     />
   );
 }

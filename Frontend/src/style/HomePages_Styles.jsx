@@ -3,7 +3,7 @@ import { styled } from "styled-components";
 export const DIV = styled.div`
   width: 100%;
   min-height: 100vh;
-  background: #f8faff;
+  background: var(--color-bg);
   padding-bottom: 40px;
 
   .recentMain {
@@ -24,9 +24,9 @@ export const DIV = styled.div`
   }
 
   .detailsContainer {
-    background: #fff;
-    border-radius: 18px;
-    box-shadow: 0 2px 12px rgba(35, 64, 142, 0.07);
+    background: var(--color-surface);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
     display: flex;
     flex-direction: row;
     align-items: stretch;
@@ -38,8 +38,8 @@ export const DIV = styled.div`
     border: 1.5px solid transparent;
   }
   .detailsContainer:hover {
-    box-shadow: 0 6px 24px rgba(35, 64, 142, 0.13);
-    border: 1.5px solid #7171f8;
+    box-shadow: var(--shadow-md);
+    border: 1.5px solid var(--color-primary);
     transform: translateY(-3px) scale(1.02);
   }
 
@@ -59,6 +59,18 @@ export const DIV = styled.div`
     box-shadow: 0 1px 4px rgba(35, 64, 142, 0.06);
   }
 
+  .subjectBadge {
+    width: 80px;
+    height: 80px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 2.1rem;
+    box-shadow: 0 1px 4px rgba(35, 64, 142, 0.12);
+  }
+
   .textContainer {
     flex: 1;
     display: flex;
@@ -72,8 +84,8 @@ export const DIV = styled.div`
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    background: #e6f2ff;
-    color: #23408e;
+    background: var(--color-primary-light);
+    color: var(--color-primary-dark);
     border-radius: 16px;
     font-weight: 600;
     font-size: 0.98rem;
@@ -93,11 +105,64 @@ export const DIV = styled.div`
     justify-content: center;
     margin: 40px 0;
   }
-  .mid_container img {
+
+  .streakWidget {
     width: 100%;
     max-width: 420px;
     border-radius: 18px;
     box-shadow: 0 2px 12px rgba(35, 64, 142, 0.09);
+    background: var(--color-surface);
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .streakHeader {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .streakHeader .flame {
+    font-size: 2rem;
+    color: #ff6b35;
+  }
+  .streakTitle {
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+  .streakSub {
+    color: var(--color-text-muted, #666);
+    font-size: 0.95rem;
+  }
+  .weekStrip {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .dayPill {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 0;
+    border-radius: 10px;
+    background: var(--color-bg);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #999;
+  }
+  .dayPill .dayNum {
+    font-size: 0.95rem;
+    color: inherit;
+  }
+  .dayPill.active {
+    background: linear-gradient(135deg, #ff6b35, #ff9d5c);
+    color: #fff;
+  }
+  .dayPill.today {
+    border: 2px solid var(--color-primary);
   }
 
   /* Tablet */
@@ -119,12 +184,14 @@ export const DIV = styled.div`
       justify-content: flex-start;
       margin-bottom: 8px;
     }
-    .imageContainer img {
+    .imageContainer img,
+    .subjectBadge {
       width: 70px;
       height: 70px;
     }
-    .mid_container img {
+    .streakWidget {
       max-width: 320px;
+      padding: 18px 20px;
     }
   }
 
@@ -140,14 +207,19 @@ export const DIV = styled.div`
       padding: 10px 6px;
       border-radius: 10px;
     }
-    .imageContainer img {
+    .imageContainer img,
+    .subjectBadge {
       width: 54px;
       height: 54px;
       border-radius: 8px;
     }
-    .mid_container img {
+    .streakWidget {
       max-width: 98vw;
       border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .weekStrip {
+      gap: 3px;
     }
   }
 `;

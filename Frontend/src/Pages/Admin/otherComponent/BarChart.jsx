@@ -15,13 +15,13 @@ export const options = {
     },
 };
 
-export function BarChart() {
+export function BarChart({ data: dataProp, options: optionsProp } = {}) {
     return (
         <Chart
             chartType="Bar"
             width="100%"
-            data={data}
-            options={options}
+            data={dataProp || data}
+            options={optionsProp || options}
             height={'100%'}
         />
     );

@@ -5,10 +5,13 @@ import {
   LOGOUT_SUCCESS,
 } from "./actionType";
 
+const storedUser = localStorage.getItem("user");
+
 const initialState = {
   isLoading: false,
   isAuth: false,
   token: localStorage.getItem("token") || undefined,
+  user: storedUser ? JSON.parse(storedUser) : undefined,
   isError: false,
 };
 
@@ -22,11 +25,13 @@ export const reducer = (state = initialState, { type, payload }) => {
         isError: false,
       };
     case GET_AUTH_SUCCESS:
-      localStorage.setItem("token", payload);
+      localStorage.setItem("token", payload.token);
+      localStorage.setItem("user", JSON.stringify(payload.user));
       return {
         ...state,
         isLoading: false,
-        token: payload, // Use payload directly
+        token: payload.token,
+        user: payload.user,
         isAuth: true,
         isError: false,
       };
@@ -40,10 +45,12 @@ export const reducer = (state = initialState, { type, payload }) => {
       };
     case LOGOUT_SUCCESS:
       localStorage.removeItem("token");
+      localStorage.removeItem("user");
       return {
         ...state,
-        isLoading: false, // Add isLoading to maintain consistency
+        isLoading: false,
         token: undefined,
+        user: undefined,
         isAuth: false,
         isError: false,
       };

@@ -1,60 +1,94 @@
-
 import React, { useEffect, useState } from 'react'
 import Navbar from './otherComponent/navbar'
 import { styled } from 'styled-components'
-import { Button } from '@chakra-ui/react'
-import axios from 'axios'
+import { Button, Spinner, useToast } from '@chakra-ui/react'
+import { useSelector } from 'react-redux'
+import api from '../../utils/api'
 
 export default function Users() {
+  const token = useSelector((store) => store.auth.token)
+  const toast = useToast({ position: 'top' })
+  const [users, setUsers] = useState([])
+  const [isLoading, setIsLoading] = useState(true)
 
-  let [user, setUsers] = useState([])
-
-console.log(user)
-
-  function updateSatus(name){
-    let newuser=user.map((user)=>user.name===name?{...user,status:!user.status}:user)
-    setUsers(newuser)
+  function getAllUsers() {
+    setIsLoading(true)
+    api
+      .get('/user/all', { headers: { Authorization: `Bearer ${token}` } })
+      .then((res) => setUsers(res.data))
+      .catch((err) => {
+        toast({
+          title: 'Could not load users',
+          description: err.response?.data?.message || err.message,
+          status: 'error',
+          duration: 6000,
+          isClosable: true,
+        })
+      })
+      .finally(() => setIsLoading(false))
   }
 
-  useEffect(()=>{
-      axios.get('https://studybuddy-backend-t2yy.onrender.com/users/allUser')
-      .then((res)=>{
-        let newData=res.data.map((data)=>({...data,"status":true}))
-        setUsers(newData)}
-        );
-  },[])
+  function toggleBlock(id) {
+    api
+      .patch(`/user/${id}/block`, {}, { headers: { Authorization: `Bearer ${token}` } })
+      .then(() => getAllUsers())
+      .catch((err) => {
+        toast({
+          title: 'Could not update user',
+          description: err.response?.data?.message || err.message,
+          status: 'error',
+          duration: 6000,
+          isClosable: true,
+        })
+      })
+  }
 
+  useEffect(() => {
+    getAllUsers()
+  }, [])
 
   return (
-
     <div>
       <Navbar Path={'Pages / Users'} RouteName={'User Preview'} />
       <Div>
-        <table className='usertable'>
-          <thead>
-            <tr>
-              <td>Name</td>
-              <td>Email</td>
-              <td></td>
-            </tr>
-          </thead>
-          <tbody>
-            {user?.map((data) => <tr>
-              <td>{data.name}</td>
-              <td>{data.email}</td>
-              <td>
-                {data.status?
-                  <Button colorScheme='red' onClick={()=>updateSatus(data.name)}>Block</Button>:
-                  <Button colorScheme='messenger' onClick={()=>updateSatus(data.name)}>Blocked</Button>
-                }
-              </td>
-            </tr>)}
-          </tbody>
-        </table>
-
+        {isLoading ? (
+          <Spinner thickness="4px" speed="0.65s" color="purple.500" size="xl" />
+        ) : users.length === 0 ? (
+          <p style={{ color: 'gray', textAlign: 'center' }}>No registered users yet.</p>
+        ) : (
+          <table className='usertable'>
+            <thead>
+              <tr>
+                <td>Username</td>
+                <td>Email</td>
+                <td>Role</td>
+                <td></td>
+              </tr>
+            </thead>
+            <tbody>
+              {users.map((user) => (
+                <tr key={user._id}>
+                  <td>{user.username}</td>
+                  <td>{user.email}</td>
+                  <td>{user.role}</td>
+                  <td>
+                    {user.isBlocked ? (
+                      <Button colorScheme='messenger' size='sm' onClick={() => toggleBlock(user._id)}>
+                        Unblock
+                      </Button>
+                    ) : (
+                      <Button colorScheme='red' size='sm' onClick={() => toggleBlock(user._id)}>
+                        Block
+                      </Button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
       </Div>
     </div>
-
   )
 }
 
@@ -79,11 +113,14 @@ padding:10px;
 .usertable>tbody>tr>td:nth-child(2){
   text-align: center;
 }
+.usertable>tbody>tr>td:nth-child(3){
+  text-align: center;
+}
 .usertable>tbody>tr:hover{
   color:purple;
   cursor: pointer;
 }
-.usertable>tbody>tr>td:nth-child(3){
+.usertable>tbody>tr>td:nth-child(4){
   text-align: end;
 }
 
@@ -100,16 +137,14 @@ padding:10px;
   .usertable>thead{
     display:none;
   }
-  .usertable>tbody>tr>td:nth-child(2){
+  .usertable>tbody>tr>td:nth-child(2),
+  .usertable>tbody>tr>td:nth-child(3),
+  .usertable>tbody>tr>td:nth-child(4){
     text-align: start;
   }
-  .usertable>tbody>tr>td:nth-child(3){
-    text-align: start;
-  }
-  .usertable>tbody>tr>td:nth-child(3)>button{
+  .usertable>tbody>tr>td:nth-child(4)>button{
    margin-bottom:10px;
   }
 }
 
 `
-

@@ -1,6 +1,7 @@
 import {
 	Modal,
 	ModalOverlay,
+	ModalContent,
 	ModalCloseButton,
 	useDisclosure,
 } from "@chakra-ui/react";
@@ -15,17 +16,19 @@ const SignupModal = ({setLoginOpen, signupOpen, setSignupOpen }) => {
 	
 	return (
 		<DIV>
-			<Modal isCentered isOpen={signupOpen} onClose={onClose}>
-				<ModalOverlay
-					bg="white"
-					backdropFilter="blur(10px) "
-					display={"flex"}
-					alignItems={"center"}
+			<Modal isCentered isOpen={signupOpen} onClose={onClose} size={{ base: "full", md: "2xl" }}>
+				<ModalOverlay bg="rgba(20,20,43,0.45)" backdropFilter="blur(6px)" />
+				<ModalContent
+					borderRadius={{ base: 0, md: "22px" }}
+					overflow="hidden"
+					display="flex"
+					flexDirection={{ base: "column", md: "row" }}
+					maxW={{ base: "100%", md: "820px" }}
 				>
-					<ModalCloseButton onClick={() => setSignupOpen(false)} />
+					<ModalCloseButton zIndex={2} onClick={() => setSignupOpen(false)} />
 					<LoginSignupBanner />
 					<SignupForm setSignupOpen={setSignupOpen}/>
-				</ModalOverlay>
+				</ModalContent>
 			</Modal>
 		</DIV>
 	);
@@ -34,7 +37,6 @@ const SignupModal = ({setLoginOpen, signupOpen, setSignupOpen }) => {
 const DIV = styled.div`
 	position: fixed;
 	top: -50%;
-	border: 1px solid red;
 	visibility: hidden;
 `;
 

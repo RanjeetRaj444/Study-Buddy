@@ -9,7 +9,9 @@ const Footer = () => {
     <DIV className="footer">
       <div className="top">
         <div className="container">
-          <Text fontSize="2xl">About Us</Text>
+          <Text className="heading" fontSize="lg" fontWeight="bold">
+            About Us
+          </Text>
           <Link>
             <p>
               About <strong>Study Buddy</strong>
@@ -31,7 +33,9 @@ const Footer = () => {
           </Link>
         </div>
         <div className="container">
-          <Text fontSize="2xl">For students</Text>
+          <Text className="heading" fontSize="lg" fontWeight="bold">
+            For students
+          </Text>
           <Link>
             <p>Flashcards</p>
           </Link>
@@ -48,7 +52,9 @@ const Footer = () => {
           </Link>
         </div>
         <div className="container">
-          <Text fontSize="2xl">For teachers</Text>
+          <Text className="heading" fontSize="lg" fontWeight="bold">
+            For teachers
+          </Text>
           <Link>
             <p>Live</p>
           </Link>
@@ -66,7 +72,9 @@ const Footer = () => {
           </Link>
         </div>
         <div className="container">
-          <Text fontSize="2xl">Resources</Text>
+          <Text className="heading" fontSize="lg" fontWeight="bold">
+            Resources
+          </Text>
           <Link>
             <p>Help center</p>
           </Link>
@@ -90,7 +98,9 @@ const Footer = () => {
           </Link>
         </div>
         <div className="container">
-          <Text fontSize="2xl">Language</Text>
+          <Text className="heading" fontSize="lg" fontWeight="bold">
+            Language
+          </Text>
           <Select>
             <option value="English">English</option>
             <option value="Mandarin Chinese">Mandarin Chinese</option>

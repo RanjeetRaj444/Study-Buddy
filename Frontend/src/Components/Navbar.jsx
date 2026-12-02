@@ -1,8 +1,9 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import styled from "styled-components";
 import logo from "../Assets/studybuddy_logo.png";
 import { BsLayoutTextSidebar } from "react-icons/bs";
+import { FiSun, FiMoon } from "react-icons/fi";
 import {
   Popover,
   PopoverTrigger,
@@ -12,10 +13,6 @@ import {
   PopoverCloseButton,
   Button,
   Text,
-  Input,
-  InputGroup,
-  InputLeftElement,
-  Icon,
   Drawer,
   DrawerBody,
   DrawerHeader,
@@ -23,12 +20,14 @@ import {
   DrawerContent,
   DrawerCloseButton,
   useDisclosure,
+  useColorMode,
+  IconButton,
 } from "@chakra-ui/react";
 import LoginModal from "../Pages/LoginModal";
 import SignupModal from "../Pages/SignupModal";
-import { FaSearch } from "react-icons/fa";
 import { useSelector } from "react-redux";
 import Profile from "./Profile";
+import SearchBar from "./SearchBar";
 
 const subjects = [
   "Exams",
@@ -37,13 +36,20 @@ const subjects = [
   "Math",
   {
     label: "Science",
-    sub: ["Physics", "Chemistry", "Biology", "Computer Science", "Other"],
+    sub: [
+      { label: "Physics", key: "physics" },
+      { label: "Chemistry", key: "chemistry" },
+      { label: "Biology", key: "biology" },
+      "Computer Science",
+      "Other",
+    ],
   },
   "Social Science",
   "Other",
 ];
 
 function SubjectsPopover({ isDrawer }) {
+  const navigate = useNavigate();
   return (
     <Popover placement="bottom-start" trigger="hover">
       <PopoverTrigger>
@@ -81,11 +87,23 @@ function SubjectsPopover({ isDrawer }) {
                     <PopoverCloseButton />
                     <PopoverBody>
                       <div className="drawer">
-                        {item.sub.map((sub) => (
-                          <Text className="option" key={sub}>
-                            {sub}
-                          </Text>
-                        ))}
+                        {item.sub.map((sub) =>
+                          typeof sub === "string" ? (
+                            <Text className="option" key={sub}>
+                              {sub}
+                            </Text>
+                          ) : (
+                            <Text
+                              className="option"
+                              tabIndex={0}
+                              style={{ cursor: "pointer" }}
+                              key={sub.key}
+                              onClick={() => navigate(`/browse?subject=${sub.key}`)}
+                            >
+                              {sub.label}
+                            </Text>
+                          )
+                        )}
                       </div>
                     </PopoverBody>
                   </PopoverContent>
@@ -105,17 +123,38 @@ function NavigationLinks({ isDrawer }) {
       <Link className="links" to="/">
         Home
       </Link>
+      <Link className="links" to="/browse">
+        Browse
+      </Link>
       <SubjectsPopover isDrawer={isDrawer} />
       <Link className="links" to="/explanations">
         Expert solutions
       </Link>
+      <Link className="links" to="/leaderboard">
+        Leaderboard
+      </Link>
     </div>
+  );
+}
+
+function DarkModeToggle() {
+  const { colorMode, toggleColorMode } = useColorMode();
+  return (
+    <IconButton
+      aria-label="Toggle dark mode"
+      icon={colorMode === "light" ? <FiMoon /> : <FiSun />}
+      onClick={toggleColorMode}
+      variant="ghost"
+      size="sm"
+      fontSize="1.1rem"
+    />
   );
 }
 
 function AuthButtons({ setLoginOpen, setSignupOpen, isDrawer }) {
   return (
     <div className="navButton">
+      <DarkModeToggle />
       <Button
         colorScheme="blue"
         onClick={() => {
@@ -154,7 +193,7 @@ const Navbar = () => {
           <DrawerCloseButton />
           <DrawerHeader>Menu</DrawerHeader>
           <DrawerBody display={"flex"} flexDirection={"column"} gap={"20px"}>
-            <div className="Logo" style={{ width: "22%" }}>
+            <div className="Logo">
               <img src={logo} alt="images" />
             </div>
             <NavigationLinks isDrawer />
@@ -165,7 +204,10 @@ const Navbar = () => {
                 isDrawer
               />
             ) : (
-              <Profile />
+              <div className="navButton">
+                <DarkModeToggle />
+                <Profile />
+              </div>
             )}
           </DrawerBody>
         </DrawerContent>
@@ -173,7 +215,7 @@ const Navbar = () => {
 
       {/* Main Navbar */}
       <div className="left">
-        <div className="Logo" style={{ width: "22%" }}>
+        <div className="Logo">
           <img src={logo} alt="images" />
         </div>
         <Button className="hambergerButton" colorScheme="blue" onClick={onOpen}>
@@ -182,18 +224,7 @@ const Navbar = () => {
         <NavigationLinks />
       </div>
       <div className="searchBox">
-        <InputGroup>
-          <InputLeftElement pointerEvents="auto">
-            <Icon as={FaSearch} color="gray.600" />
-          </InputLeftElement>
-          <Input
-            type="text"
-            placeholder="Search textbooks, questions"
-            borderRadius="full"
-            backgroundColor={"gray.100"}
-            _placeholder={{ color: "gray.600", fontWeight: "semibold" }}
-          />
-        </InputGroup>
+        <SearchBar height="42px" />
       </div>
       {token === undefined ? (
         <AuthButtons
@@ -201,7 +232,10 @@ const Navbar = () => {
           setSignupOpen={setSignupOpen}
         />
       ) : (
-        <Profile />
+        <div className="navButton">
+          <DarkModeToggle />
+          <Profile />
+        </div>
       )}
       <LoginModal loginOpen={loginOpen} setLoginOpen={setLoginOpen} />
       <SignupModal signupOpen={signupOpen} setSignupOpen={setSignupOpen} />
@@ -211,75 +245,99 @@ const Navbar = () => {
 
 const DIV = styled.div`
   display: flex;
-box-shadow: rgba(99, 99, 99, 0.2) 0px 2px 8px 0px;
+  box-shadow: var(--shadow-sm);
   justify-content: space-between;
-  padding: 0px 12px;
   align-items: center;
   position: sticky;
   top: 0px;
-  z-index: 1;
-  background-color: white;
-  padding: 0.5rem;
+  z-index: 10;
+  background-color: var(--color-surface);
+  padding: 0.6rem 1.25rem;
+  gap: 16px;
+
   .left {
-    width: 35%;
+    flex: 0 0 auto;
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    gap: 24px;
+  }
+  .Logo img {
+    height: 36px;
+    width: auto;
   }
   .navButton {
-    width: 12.5%;
+    flex: 0 0 auto;
     display: flex;
-    justify-content: space-between;
-    gap: 20px;
+    align-items: center;
+    gap: 12px;
+  }
+  .navButton button {
+    border-radius: var(--radius-sm);
   }
   .navigate {
-    padding: 0.5rem 0.5rem;
-    width: 75%;
     display: flex;
-    justify-content: space-between;
-    font-weight: 900;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .searchBox {
+    flex: 1 1 320px;
+    min-width: 0;
+    max-width: 480px;
   }
   .option {
     padding: 10px;
-    border-radius: 12px;
+    border-radius: var(--radius-sm);
+    transition: background-color 0.15s ease;
   }
   .links {
     padding: 10px;
-    border-radius: 12px;
+    border-radius: var(--radius-sm);
+    transition: background-color 0.15s ease, color 0.15s ease;
   }
   .links:hover {
     color: #fff;
-    background-color: #000;
+    background-color: var(--color-primary);
   }
   .option:hover {
-    background-color: #aaa7a7;
+    background-color: var(--color-primary-light);
   }
   .hambergerButton {
     display: none;
   }
+
   @media only screen and (max-width: 1100px) {
-    .left {
-      justify-content: space-between;
-      gap: 20px;
-    }
     .navigate {
-      font-weight: bold;
-      font-size: 0.8rem;
+      font-size: 0.85rem;
+      gap: 4px;
     }
   }
   @media only screen and (max-width: 1024px) {
     .signup_btn {
       display: none;
     }
+    .searchBox {
+      flex-basis: 220px;
+    }
   }
   @media only screen and (max-width: 768px) {
-    justify-content: space-around;
+    padding: 0.5rem 0.75rem;
     .hambergerButton {
-      display: block;
+      display: inline-flex;
     }
     .Logo,
     .navigate {
       display: none;
+    }
+    .searchBox {
+      flex: 1 1 auto;
+      max-width: none;
+    }
+  }
+  @media only screen and (max-width: 420px) {
+    .searchBox input::placeholder {
+      font-size: 0.8rem;
     }
   }
 `;

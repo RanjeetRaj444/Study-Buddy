@@ -51,19 +51,21 @@ const LoginForm = ({ onClose }) => {
   const navigate = useNavigate();
   const [signupOpen, setSignupOpen] = useState(false);
   const isLogedIn = useSelector((state) => state.auth.isLoading);
-  console.log(isLogedIn)
   const handleChange = (e) => {
     dispatch({ type: e.target.name, payload: e.target.value });
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (state.email === "admin@gmail.com" && state.password === "admin") {
-      navigate("/admin/dashboard");
-    } else {
-      dispatcher(login(state, toast));
-      dispatch({ type: "reset" });
-    }
+    dispatcher(login(state, toast))
+      .then((data) => {
+        if (onClose) onClose(false);
+        if (data?.user?.role === "admin") {
+          navigate("/admin/dashboard");
+        }
+      })
+      .catch(() => {});
+    dispatch({ type: "reset" });
   };
   return (
     <DIV>
@@ -78,7 +80,9 @@ const LoginForm = ({ onClose }) => {
                   EMAIL
                 </FormLabel>
                 <input
+                  type="email"
                   name="email"
+                  required
                   value={state.email}
                   onChange={handleChange}
                 />
@@ -95,7 +99,7 @@ const LoginForm = ({ onClose }) => {
                 />
               </FormControl>
               <div className="policyText">
-                <Text>By tapping Log in, you accept Quizlet's</Text>
+                <Text>By tapping Log in, you accept StudyBuddy's</Text>
                 <Text>Terms of Service</Text>
                 <Text>and</Text>
                 <Text>Privacy Policy</Text>
@@ -103,12 +107,13 @@ const LoginForm = ({ onClose }) => {
               <Button
                 type="submit"
                 width={"100%"}
-                height={"70px"}
+                height={"56px"}
+                borderRadius="10px"
                 size={"lg"}
                 fontWeight={"bold"}
                 color={"white"}
-                bg={"teal.400"}
-                _hover={{ bg: "teal" }}
+                bg={"#4d4dec"}
+                _hover={{ bg: "#2b2bf6" }}
               >
                 Log in
               </Button>
@@ -119,7 +124,7 @@ const LoginForm = ({ onClose }) => {
             </form>
           </div>
           <div className="bottomSec">
-            <Text>New to StuddyBuddy?</Text>
+            <Text>New to StudyBuddy?</Text>
             <Text
               onClick={() => {
                 setSignupOpen(true);
@@ -139,7 +144,10 @@ const LoginForm = ({ onClose }) => {
 };
 
 const DIV = styled.div`
-  width: 50%;
+  flex: 1 1 320px;
+  padding: var(--space-6) var(--space-5);
+  max-height: 85vh;
+  overflow-y: auto;
 
   .main-container-login-form {
     display: flex;
@@ -147,23 +155,26 @@ const DIV = styled.div`
     align-items: center;
   }
   .topSec {
-    width: 80%;
+    width: 100%;
     display: flex;
   }
 
   .formSec {
-    width: 80%;
+    width: 100%;
   }
   .formSec input {
     width: 100%;
-    border-bottom: 3px solid #2d3748;
-    height: 53px;
+    border: 1.5px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    height: 48px;
     outline: none;
-    font-size: 18px;
+    font-size: 16px;
+    padding: 0 var(--space-3);
     margin: 5px 0px;
+    transition: border-color 0.15s ease;
   }
   .formSec input:focus {
-    border-bottom: 4px solid #f2c935;
+    border-color: var(--color-primary);
   }
   .policyText {
     width: 74.5%;

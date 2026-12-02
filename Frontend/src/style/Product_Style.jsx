@@ -5,10 +5,12 @@ export const DIV = styled.div`
   .topSec {
     width: 100%;
     background-color: #f2f5ff;
-    background-image: url("https://quizlet.com/_next/static/media/landing-page-header-jagged-lines-day.ea330eb6.svg");
+    background-image: radial-gradient(
+      circle at 85% 0%,
+      rgba(66, 99, 235, 0.14) 0,
+      transparent 55%
+    );
     background-repeat: no-repeat;
-    background-size: 62.5% auto;
-    background-position: top right;
   }
   .topSecUpperBox {
     display: flex;
@@ -37,11 +39,33 @@ export const DIV = styled.div`
     gap: 16px;
     align-items: flex-end;
   }
-  .topSecImages img {
-    width: 100%;
-    max-width: 180px;
-    height: auto;
-    display: block;
+  .illoPanel {
+    border-radius: var(--radius-lg, 16px);
+    box-shadow: var(--shadow-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .illoPanel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(
+      circle at 20% 20%,
+      rgba(255, 255, 255, 0.22) 0,
+      transparent 45%
+    );
+  }
+  .illoPanel svg {
+    color: rgba(255, 255, 255, 0.95);
+    position: relative;
+    z-index: 1;
+  }
+  .topSecImages .illoPanel {
+    width: 160px;
+    height: 160px;
   }
   .topSecLowerBox,
   .productContainer {
@@ -70,13 +94,11 @@ export const DIV = styled.div`
     justify-content: center;
     gap: 20px;
   }
-  .container-Left img,
-  .container-Right img {
+  .container-Left .illoPanel,
+  .container-Right .illoPanel {
     width: 100%;
     max-width: 400px;
-    height: auto;
-    border-radius: 12px;
-    object-fit: contain;
+    height: 260px;
   }
 
   /* FAQ Section */
@@ -92,16 +114,17 @@ export const DIV = styled.div`
     gap: 15px;
   }
   .downloadButton button {
-    width: 37%;
-    background: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--color-text, #1a1a2e);
+    color: #fff;
     border: none;
-    padding: 0;
+    border-radius: 10px;
+    padding: 12px 20px;
+    font-weight: 600;
     cursor: pointer;
-  }
-  .downloadButton button img {
-    width: 100%;
-    height: auto;
-    display: block;
   }
 
   /* Feedback Section */
@@ -115,6 +138,10 @@ export const DIV = styled.div`
     gap: 20px;
     font-size: xx-large;
     font-weight: bold;
+  }
+  .heading svg {
+    color: var(--color-primary, #4263eb);
+    flex-shrink: 0;
   }
   .innerFeedbackSec {
     display: flex;
@@ -140,11 +167,17 @@ export const DIV = styled.div`
     gap: 8px;
     align-items: center;
   }
-  .innerFeedbackBox img {
+  .innerFeedbackBox .avatarCircle {
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    object-fit: cover;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.8rem;
+    margin: 0;
   }
 
   /* Responsive Design */

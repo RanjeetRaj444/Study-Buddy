@@ -7,10 +7,10 @@ import {
   Text,
   useToast,
 } from "@chakra-ui/react";
-import axios from "axios";
 import { useReducer, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { styled } from "styled-components";
+import api from "../../utils/api";
 import LoginModal from "../../Pages/LoginModal";
 
 let initialState = {
@@ -18,6 +18,8 @@ let initialState = {
   email: "",
   username: "",
   password: "",
+  address: "",
+  mob: "",
 };
 
 const reducer = (state, action) => {
@@ -47,6 +49,18 @@ const reducer = (state, action) => {
         password: payload,
       };
     }
+    case "address": {
+      return {
+        ...state,
+        address: payload,
+      };
+    }
+    case "mob": {
+      return {
+        ...state,
+        mob: payload,
+      };
+    }
     case "reset": {
       return initialState;
     }
@@ -66,18 +80,29 @@ const SignupForm = ({ setSignupOpen }) => {
   const [loginOpen, setLoginOpen] = useState(false);
   const handleSubmit = (e) => {
     e.preventDefault();
-    // console.log(state);
-    axios
-      .post(
-        "https://studybuddy-backend-t2yy.onrender.com/users/register",
-        state
-      )
-      .then((res) => {
-        toast({
+    const payload = {
+      username: state.username,
+      email: state.email,
+      password: state.password,
+      DOB: state.birthday,
+      address: state.address,
+      mob: state.mob,
+    };
+    const showToast = (options) => {
+      if (toast.isActive("signup-toast")) {
+        toast.update("signup-toast", options);
+      } else {
+        toast({ id: "signup-toast", ...options });
+      }
+    };
+    api
+      .post("/user/register", payload)
+      .then(() => {
+        showToast({
           title: "Account created.",
           description: "We've created your account for you.",
           status: "success",
-          duration: 9000,
+          duration: 6000,
           isClosable: true,
         });
         setLoginOpen(true);
@@ -85,11 +110,13 @@ const SignupForm = ({ setSignupOpen }) => {
         navigate("/");
       })
       .catch((error) => {
-        toast({
+        showToast({
           title: "Error while creating account.",
-          description: `${error.response.data.msg} please try another username or email.`,
+          description: `${
+            error.response?.data?.message || "Something went wrong."
+          } please try another username or email.`,
           status: "error",
-          duration: 9000,
+          duration: 6000,
           isClosable: true,
         });
       });
@@ -115,8 +142,10 @@ const SignupForm = ({ setSignupOpen }) => {
               EMAIL
             </FormLabel>
             <input
-              placeholder="user@studdyBuddy.com"
+              type="email"
+              placeholder="user@studybuddy.com"
               name="email"
+              required
               value={state.email}
               onChange={handleChange}
             />
@@ -134,18 +163,47 @@ const SignupForm = ({ setSignupOpen }) => {
           </FormControl>
           <FormControl isRequired>
             <FormLabel fontSize={"sm"} color={"#718096"}>
+              ADDRESS
+            </FormLabel>
+            <input
+              placeholder="123 Main Street, City"
+              name="address"
+              value={state.address}
+              onChange={handleChange}
+            />
+          </FormControl>
+          <FormControl isRequired>
+            <FormLabel fontSize={"sm"} color={"#718096"}>
+              MOBILE NUMBER
+            </FormLabel>
+            <input
+              type="tel"
+              placeholder="9876543210"
+              name="mob"
+              required
+              pattern="[0-9]{10}"
+              title="Enter a 10-digit mobile number"
+              value={state.mob}
+              onChange={handleChange}
+            />
+          </FormControl>
+          <FormControl isRequired>
+            <FormLabel fontSize={"sm"} color={"#718096"}>
               PASSWORD
             </FormLabel>
             <input
               type="password"
               placeholder="*******"
               name="password"
+              required
+              minLength={6}
+              title="Password must be at least 6 characters"
               value={state.password}
               onChange={handleChange}
             />
           </FormControl>
           <div className="policyText">
-            <Text>By tapping Sign up, you accept StuddyBuddy's</Text>
+            <Text>By tapping Sign up, you accept StudyBuddy's</Text>
             <Text>Terms of Service</Text>
             <Text>and</Text>
             <Text>Privacy Policy</Text>
@@ -153,12 +211,13 @@ const SignupForm = ({ setSignupOpen }) => {
           <Button
             type="submit"
             width={"100%"}
-            height={"70px"}
+            height={"56px"}
+            borderRadius="10px"
             size={"lg"}
             fontWeight={"bold"}
             color={"white"}
-            bg={"teal.400"}
-            _hover={{ bg: "teal" }}
+            bg={"#4d4dec"}
+            _hover={{ bg: "#2b2bf6" }}
           >
             Sign up
           </Button>
@@ -180,32 +239,35 @@ const SignupForm = ({ setSignupOpen }) => {
 };
 
 const DIV = styled.div`
-  width: 50%;
+  flex: 1 1 320px;
   display: flex;
   flex-direction: column;
   align-items: center;
+  padding: var(--space-6) var(--space-5);
+  max-height: 85vh;
+  overflow-y: auto;
 
   .topSec {
-    width: 80%;
+    width: 100%;
     display: flex;
   }
 
   .formSec {
-    width: 80%;
+    width: 100%;
   }
   .formSec input {
     width: 100%;
-    border-radius: 3px;
-    outline: 2px solid;
-    height: 53px;
-    font-size: 18px;
-    padding: 0px 10px;
-    margin-bottom: 30px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--color-border);
+    outline: none;
+    height: 48px;
+    font-size: 16px;
+    padding: 0px 12px;
+    margin-bottom: 20px;
+    transition: border-color 0.15s ease;
   }
   .formSec input:focus {
-    outline: none;
-    border: 3px solid #f2c935;
-    border-radius: 5px;
+    border-color: var(--color-primary);
   }
   .policyText {
     width: 82%;

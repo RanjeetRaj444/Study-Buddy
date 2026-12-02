@@ -1,4 +1,11 @@
-*{
-    box-sizing: border-box;
-    font-family: "Lato", sans-serif;
+* {
+  box-sizing: border-box;
+  font-family: var(--font-sans);
+}
+
+.App {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  overflow-x: hidden;
 }

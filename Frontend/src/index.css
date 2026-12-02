@@ -1,13 +1,112 @@
+:root {
+  --color-primary: #4d4dec;
+  --color-primary-dark: #2b2bf6;
+  --color-primary-light: #eceaff;
+  --color-accent: #ffb703;
+  --color-bg: #f7f8fc;
+  --color-surface: #ffffff;
+  --color-text: #1a1a2e;
+  --color-muted: #5f6370;
+  --color-border: #e5e7f0;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+
+  --shadow-sm: 0 2px 8px rgba(30, 30, 60, 0.08);
+  --shadow-md: 0 8px 24px rgba(30, 30, 60, 0.1);
+  --shadow-lg: 0 16px 40px rgba(30, 30, 60, 0.14);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "Roboto", "Oxygen", "Ubuntu", "Cantarell", "Helvetica Neue", sans-serif;
+  --font-heading: "Poppins", var(--font-sans);
+
+  --container-max: 1180px;
+}
+
+[data-theme="dark"] {
+  --color-primary: #7a7aff;
+  --color-primary-dark: #9a9aff;
+  --color-primary-light: #2a2a4a;
+  --color-accent: #ffc940;
+  --color-bg: #121226;
+  --color-surface: #1b1b36;
+  --color-text: #eef0fa;
+  --color-muted: #a3a6c2;
+  --color-border: #2e2e52;
+
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.5);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading);
+  margin: 0;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  max-width: 100%;
+  display: block;
 }
 
 code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
+  font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New",
     monospace;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c7c9e0;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
 }

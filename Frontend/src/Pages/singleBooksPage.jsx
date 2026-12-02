@@ -1,7 +1,7 @@
-import { Box, Heading, Text, Button, Spinner } from "@chakra-ui/react";
+import { Box, Heading, Text, Button, Spinner, useToast, Textarea } from "@chakra-ui/react";
 import React, { useEffect, useState } from "react";
 import { styled } from "styled-components";
-import { MdVerified } from "react-icons/md";
+import { MdVerified, MdBookmarkBorder, MdBookmark } from "react-icons/md";
 import { useDispatch, useSelector } from "react-redux";
 import {
   Accordion,
@@ -10,21 +10,94 @@ import {
   AccordionPanel,
   AccordionIcon,
 } from "@chakra-ui/react";
-import { useParams } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { newGetOneBooks } from "../Redux/Books/action";
+import api from "../utils/api";
 
 const SingleBooksPage = () => {
   const [visibleCount, setVisibleCount] = useState(6);
   const CHUNK_SIZE = 6;
+  const [bookmarkedIds, setBookmarkedIds] = useState([]);
+  const [notesMap, setNotesMap] = useState({});
+  const [openNoteId, setOpenNoteId] = useState(null);
+  const [noteDraft, setNoteDraft] = useState("");
+  const toast = useToast({ position: "top" });
 
   const params = useParams();
   const dispatch = useDispatch();
   const data = useSelector((store) => store.books.data) || {};
   const isLoading = useSelector((state) => state.books.isLoading);
+  const token = useSelector((store) => store.auth.token);
 
   useEffect(() => {
     dispatch(newGetOneBooks(params.subject, params.id));
   }, []);
+
+  useEffect(() => {
+    if (!token) return;
+    api
+      .get("/user/me", { headers: { Authorization: `Bearer ${token}` } })
+      .then((res) => {
+        const map = {};
+        (res.data.user.notes || []).forEach((n) => {
+          if (n.subject === params.subject && String(n.bookId) === params.id) {
+            map[n.questionId] = n.text;
+          }
+        });
+        setNotesMap(map);
+      })
+      .catch(() => {});
+  }, [token, params.subject, params.id]);
+
+  function handleOpenNote(questionId) {
+    setOpenNoteId((prev) => (prev === questionId ? null : questionId));
+    setNoteDraft(notesMap[questionId] || "");
+  }
+
+  function handleSaveNote(questionId) {
+    if (!token) {
+      toast({ title: "Log in to save notes.", status: "info", duration: 4000 });
+      return;
+    }
+    api
+      .post(
+        "/user/notes",
+        { subject: params.subject, bookId: params.id, questionId, text: noteDraft },
+        { headers: { Authorization: `Bearer ${token}` } }
+      )
+      .then(() => {
+        setNotesMap((prev) => ({ ...prev, [questionId]: noteDraft }));
+        setOpenNoteId(null);
+        toast({ title: "Note saved.", status: "success", duration: 3000 });
+      })
+      .catch(() => {
+        toast({ title: "Failed to save note.", status: "error", duration: 4000 });
+      });
+  }
+
+  const handleBookmark = (questionId) => {
+    if (!token) {
+      toast({ title: "Log in to bookmark questions.", status: "info", duration: 4000 });
+      return;
+    }
+    api
+      .post(
+        "/user/bookmarks",
+        { subject: params.subject, bookId: params.id, questionId },
+        { headers: { Authorization: `Bearer ${token}` } }
+      )
+      .then(() => {
+        setBookmarkedIds((prev) => [...prev, questionId]);
+        toast({ title: "Bookmarked!", status: "success", duration: 3000 });
+      })
+      .catch((err) => {
+        toast({
+          title: err.response?.data?.message || "Failed to bookmark.",
+          status: "error",
+          duration: 4000,
+        });
+      });
+  };
 
   return (
     <DIV>
@@ -38,24 +111,22 @@ const SingleBooksPage = () => {
         />
       ) : (
         <div className="mainDiv">
-          <Text color="gray" fontWeight="bold" mb={2}>
-            Science / {data.category}
+          <Text color="gray" fontWeight="bold" mb={2} textTransform="capitalize">
+            Science / {data.subject}
           </Text>
           <div className="bookDetailsContainer">
             <div className="imgContainer">
-              <img src={data.image} alt={data.title || "Book"} />
+              <div className="subjectIcon">
+                {data.subject?.charAt(0).toUpperCase()}
+              </div>
             </div>
             <div className="textContainer">
-              <Heading fontSize="1.5rem">{data.title}</Heading>
-              <Text fontWeight="bold">
-                <strong>{data.subject}</strong>
-              </Text>
-              <Text fontWeight="bolder">{data.class}th</Text>
+              <Heading fontSize="1.5rem" textTransform="capitalize">
+                {data.subject} — Class {data.class}
+              </Heading>
               <Text color="gray" fontWeight="bold">
-                14th Edition
-              </Text>
-              <Text color="gray" fontWeight="bold">
-                ISBN: 9780134414232
+                {new Set((data.questions || []).map((q) => q.title)).size} chapters ·{" "}
+                {data.questions?.length || 0} questions
               </Text>
             </div>
           </div>
@@ -65,6 +136,18 @@ const SingleBooksPage = () => {
               <MdVerified />
               Verified
             </span>
+            <div style={{ marginLeft: "auto", display: "flex", gap: "8px" }}>
+              <Link to={`/study/${params.subject}/${params.id}`}>
+                <Button size="sm" colorScheme="purple" variant="outline">
+                  Study with flashcards
+                </Button>
+              </Link>
+              <Link to={`/quiz/${params.subject}/${params.id}`}>
+                <Button size="sm" colorScheme="purple">
+                  Take a practice test
+                </Button>
+              </Link>
+            </div>
           </div>
           <div className="chapterContainer">
             <Accordion className="showHide" defaultIndex={[0]} allowMultiple>
@@ -85,12 +168,76 @@ const SingleBooksPage = () => {
                   </h2>
                   <AccordionPanel className="exercise" pb={4}>
                     <div className="qa">
-                      <Heading fontSize="1.1rem" mb={2}>
-                        Q : {ele.question}
-                      </Heading>
+                      <div
+                        style={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "flex-start",
+                          gap: "8px",
+                        }}
+                      >
+                        <Heading fontSize="1.1rem" mb={2}>
+                          Q : {ele.question}
+                        </Heading>
+                        <div style={{ display: "flex", gap: "4px" }}>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            aria-label="Add or edit a note"
+                            onClick={() => handleOpenNote(ele.id)}
+                          >
+                            {notesMap[ele.id] ? "📝" : "🖊️"}
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            aria-label="Bookmark this question"
+                            isDisabled={bookmarkedIds.includes(ele.id)}
+                            onClick={() => handleBookmark(ele.id)}
+                          >
+                            {bookmarkedIds.includes(ele.id) ? (
+                              <MdBookmark color="#4d4dec" size="1.3em" />
+                            ) : (
+                              <MdBookmarkBorder size="1.3em" />
+                            )}
+                          </Button>
+                        </div>
+                      </div>
                       <Text fontSize="0.97rem" color="gray.700">
                         <strong>Answer :</strong> {ele.answer}
                       </Text>
+                      {notesMap[ele.id] && openNoteId !== ele.id && (
+                        <Box className="noteDisplay">
+                          <Text fontSize="0.85rem" color="gray.600">
+                            <strong>Your note:</strong> {notesMap[ele.id]}
+                          </Text>
+                          <Button size="xs" variant="link" onClick={() => handleOpenNote(ele.id)}>
+                            Edit
+                          </Button>
+                        </Box>
+                      )}
+                      {openNoteId === ele.id && (
+                        <Box className="noteEditor">
+                          <Textarea
+                            size="sm"
+                            placeholder="Write a personal note for this question..."
+                            value={noteDraft}
+                            onChange={(e) => setNoteDraft(e.target.value)}
+                          />
+                          <div className="noteActions">
+                            <Button size="xs" onClick={() => setOpenNoteId(null)}>
+                              Cancel
+                            </Button>
+                            <Button
+                              size="xs"
+                              colorScheme="blue"
+                              onClick={() => handleSaveNote(ele.id)}
+                            >
+                              Save note
+                            </Button>
+                          </div>
+                        </Box>
+                      )}
                     </div>
                   </AccordionPanel>
                 </AccordionItem>
@@ -108,17 +255,12 @@ const SingleBooksPage = () => {
             )}
           </div>
           <Box className="infoBox">
-            <Text fontSize="0.95rem" color="gray.700">
-              At StudyBuddy, we’re giving you the tools you need to take on any
-              subject without having to carry around solutions manuals or
-              printing out PDFs! Now, with expert-verified solutions from
-              Chemistry: The Central Science 14th Edition, you’ll learn how to
-              solve your toughest homework problems. Our resource for Chemistry:
-              The Central Science includes answers to chapter exercises, as well
-              as detailed information to walk you through the process step by
-              step. With expert solutions for thousands of practice problems,
-              you can take the guesswork out of studying and move forward with
-              confidence.
+            <Text fontSize="0.95rem" color="gray.700" textTransform="capitalize">
+              At StudyBuddy, we're giving you the tools you need to take on {data.subject} without
+              having to carry around solutions manuals or printing out PDFs! Now, with
+              expert-verified solutions for Class {data.class} {data.subject}, you'll learn how to
+              solve your toughest homework problems, with step-by-step answers to every chapter
+              exercise above.
             </Text>
           </Box>
         </div>
@@ -181,6 +323,19 @@ const DIV = styled.div`
     background: #f5f5f5;
     object-fit: cover;
     border: var(--border);
+  }
+  .subjectIcon {
+    width: 90px;
+    height: 90px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: #fff;
+    background: linear-gradient(135deg, var(--primary), #5b6ee8);
+    box-shadow: 0 2px 12px rgba(35, 64, 142, 0.18);
   }
   .textContainer {
     flex: 1;
@@ -265,6 +420,26 @@ const DIV = styled.div`
   .qa h4 {
     color: var(--primary);
     font-weight: 600;
+  }
+  .noteDisplay {
+    background: #fff9e6;
+    border: 1px solid #f3deab;
+    border-radius: 8px;
+    padding: 8px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .noteEditor {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .noteActions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
   }
 
   .infoBox {

@@ -4,14 +4,34 @@ import styled from 'styled-components'
 import { LineChart } from './otherComponent/LineChart'
 import { PieChart } from './otherComponent/PieChart'
 import { BarChart } from './otherComponent/BarChart'
-import { Stat, StatArrow, StatHelpText, StatLabel, StatNumber } from '@chakra-ui/react'
+import { Stat, StatLabel, StatNumber, Spinner } from '@chakra-ui/react'
+import { useSelector } from 'react-redux'
+import api from '../../utils/api'
 
+const SUBJECT_LABELS = { biology: 'Biology', chemistry: 'Chemistry', physics: 'Physics' }
 
 export default function Dashboard() {
+  const token = useSelector((store) => store.auth.token)
 
-  const [Todos, setTodos] = useState(JSON.parse(localStorage.getItem('todos'))||[])
+  const [Todos, setTodos] = useState(JSON.parse(localStorage.getItem('todos')) || [])
   const TodoTitle = useRef('')
 
+  const [stats, setStats] = useState(null)
+  const [userCount, setUserCount] = useState(null)
+  const [isLoading, setIsLoading] = useState(true)
+
+  useEffect(() => {
+    Promise.all([
+      api.get('/books/stats/overview', { headers: { Authorization: `Bearer ${token}` } }),
+      api.get('/user/all', { headers: { Authorization: `Bearer ${token}` } }),
+    ])
+      .then(([statsRes, usersRes]) => {
+        setStats(statsRes.data)
+        setUserCount(usersRes.data.length)
+      })
+      .catch((err) => console.log(err))
+      .finally(() => setIsLoading(false))
+  }, [])
 
   function AddTodos() {
     if (TodoTitle.current === '') {
@@ -30,37 +50,57 @@ export default function Dashboard() {
     localStorage.setItem('adminTodo',JSON.stringify(newData))
   }
 
+  const subjects = stats ? Object.keys(stats.bySubject) : []
+  const barData = [
+    ['Subject', 'Questions'],
+    ...subjects.map((s) => [SUBJECT_LABELS[s] || s, stats.bySubject[s].questions]),
+  ]
+  const pieData = [
+    ['Subject', 'Books'],
+    ...subjects.map((s) => [SUBJECT_LABELS[s] || s, stats.bySubject[s].books]),
+  ]
+  const lineData = [
+    ['Subject', 'Books', 'Questions'],
+    ...subjects.map((s) => [SUBJECT_LABELS[s] || s, stats.bySubject[s].books, stats.bySubject[s].questions]),
+  ]
+
   return (
     <div>
       <Navbar Path={'Pages / Dashboard'} RouteName={'Main Dashboard'} />
       <Div className='admin_dashboard_Div'>
         <div className='chart_Div'>
-          <div className='lineChart_Div'>
-            <LineChart />
-          </div>
-          <div className='smallChats'>
-            <div className='pollChat'><PieChart /></div>
-            <div className='pieChat'><BarChart /></div>
-          </div>
+          {isLoading ? (
+            <Spinner thickness="4px" speed="0.65s" color="purple.500" size="xl" />
+          ) : (
+            <>
+              <div className='lineChart_Div'>
+                <LineChart data={lineData} options={{ title: 'Books & Questions by Subject', legend: { position: 'bottom' } }} />
+              </div>
+              <div className='smallChats'>
+                <div className='pollChat'>
+                  <PieChart data={pieData} options={{ title: 'Books by Subject', colors: ['#4d4dec', '#2b8a3e', '#e67700'] }} />
+                </div>
+                <div className='pieChat'>
+                  <BarChart data={barData} options={{ chart: { title: 'Questions by Subject' } }} />
+                </div>
+              </div>
+            </>
+          )}
         </div>
 
         <div className='stats_Div'>
           <div className='adminStats'>
             <Stat bg='white' borderRadius='10px' textAlign={'center'}>
-              <StatLabel>Profit</StatLabel>
-              <StatNumber fontSize={'15px'}>345,670</StatNumber>
-              <StatHelpText>
-                <StatArrow type='increase' />
-                23.36%
-              </StatHelpText>
+              <StatLabel>Total Questions</StatLabel>
+              <StatNumber fontSize={'22px'}>{stats?.totalQuestions ?? '—'}</StatNumber>
             </Stat>
-            <Stat bg='white' borderRadius='10px' display={'flex'} flexDirection={'column'} alignItems={'center'}>
-              <StatLabel fontSize={'25px'}>Stock</StatLabel>
-              <StatNumber></StatNumber>
-              <StatHelpText>
-                <StatArrow type='increase' />
-                3.36%
-              </StatHelpText>
+            <Stat bg='white' borderRadius='10px' textAlign={'center'}>
+              <StatLabel>Total Books</StatLabel>
+              <StatNumber fontSize={'22px'}>{stats?.totalBooks ?? '—'}</StatNumber>
+            </Stat>
+            <Stat bg='white' borderRadius='10px' textAlign={'center'}>
+              <StatLabel>Registered Users</StatLabel>
+              <StatNumber fontSize={'22px'}>{userCount ?? '—'}</StatNumber>
             </Stat>
           </div>
 
@@ -72,7 +112,7 @@ export default function Dashboard() {
           <div className='AdminTodoList'>
             <div>
               {Todos.length === 0 ? <p style={{color:'gray'}}>No New Todo Added</p> :
-                Todos?.map((todo) => <div className='todosItem'>
+                Todos?.map((todo) => <div className='todosItem' key={todo.title}>
                   <input type="checkbox" checked={todo.status} onChange={() => UpdateTodos(todo.title)} />
                   <span>{todo.title}</span>
                 </div>)
@@ -111,8 +151,9 @@ justify-content: space-between;
 }
 .adminStats{
   display: grid;
-  grid-template-columns: 45% 45%;
+  grid-template-columns: repeat(3, 31%);
   justify-content: space-around;
+  gap: 8px;
 }
 .AdminTodoList{
   background-color: white;
@@ -170,6 +211,9 @@ justify-content: space-between;
     display:flex;
     flex-direction: column;
     gap:20px;
+  }
+  .adminStats{
+    grid-template-columns: repeat(3, 31%);
   }
 }
 

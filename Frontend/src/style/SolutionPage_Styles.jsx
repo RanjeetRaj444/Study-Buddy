@@ -2,84 +2,81 @@ import styled from "styled-components";
 
 export const SolutionContainer = styled.div`
   max-width: 800px;
-
-  border: 1px solid red;
-  padding: 20px;
-  background-color: #e5e8e7;
-  border: 1px solid #ddd;
-  border-radius: 5px;
-  margin-top: 30px;
-  padding-bottom: 30px;
-  font-family: "Roboto", sans-serif; /* Apply the Roboto font */
+  width: 92%;
+  margin: var(--space-7) auto var(--space-7);
+  padding: var(--space-5);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
 `;
 
 export const SolutionTitle = styled.h2`
-  font-size: 30px;
+  font-size: clamp(1.4rem, 3vw, 1.9rem);
   font-weight: bold;
   text-align: center;
-  margin-bottom: 30px;
-  color: #bf9a13;
-  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+  margin-bottom: var(--space-6);
+  color: var(--color-primary-dark);
 `;
 
 export const BookDetails = styled.div`
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  margin-top: 20px;
+  gap: var(--space-5);
+  margin-top: var(--space-5);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  transition: background-color 0.15s ease;
 
   &:hover {
-    background-color: #eee5e5;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
-    border-radius: 5px;
+    background-color: var(--color-primary-light);
   }
 `;
 
 export const BookImage = styled.img`
-  width: 180px;
-  height: 250px;
+  width: 160px;
+  height: 220px;
   object-fit: cover;
-  margin-right: 40px;
-
-  border-radius: 5px;
-  border: 2px solid #007bff;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--color-primary);
 `;
 
 export const BookInfo = styled.div`
-  flex: 1;
+  flex: 1 1 220px;
 `;
 
 export const BookAuthor = styled.h1`
-  font-size: 28px;
+  font-size: clamp(1.25rem, 2.4vw, 1.75rem);
   font-weight: 700;
-  margin-bottom: 10px;
-  color: #111111;
+  margin-bottom: var(--space-2);
+  color: var(--color-text);
 `;
 
 export const BookSolutionNo = styled.p`
-  font-size: 17px;
-  margin-bottom: 10px;
+  font-size: 0.95rem;
+  margin-bottom: var(--space-2);
   font-weight: bold;
-  color: #585858;
+  color: var(--color-muted);
 `;
 
 export const BookTitle = styled.h3`
-  font-size: 17px;
+  font-size: 1rem;
   font-weight: bold;
-  color: #585858;
-  margin-bottom: 10px;
+  color: var(--color-muted);
+  margin-bottom: var(--space-2);
 `;
 
 export const BookCategory = styled.h1`
-  font-size: 17px;
+  font-size: 1rem;
   font-weight: bold;
-  margin-bottom: 5px;
-  color: #585858;
+  margin-bottom: var(--space-1);
+  color: var(--color-muted);
 `;
 
 export const BookDescription = styled.p`
-  font-size: 17px;
-  margin-bottom: 10px;
-  line-height: 1.6;
-  color: #333;
-  margin-left: 20px;
+  font-size: 1rem;
+  margin-bottom: var(--space-2);
+  line-height: 1.7;
+  color: var(--color-text);
 `;
